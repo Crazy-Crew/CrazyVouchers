@@ -20,11 +20,14 @@ tasks {
             "io.leangen.geantyref",
 
             "dev.triumphteam.cmd",
-
+            "org.spongepowered",
             "com.zaxxer.hikari",
 
             "org.jspecify",
-            "org.tinylog"
+            "org.tinylog",
+            "com.google",
+            "org.bstats",
+            "org.yaml"
         ).forEach { relocate(it, "libs.$it") }
     }
 
