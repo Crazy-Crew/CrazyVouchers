@@ -39,6 +39,7 @@ fusion = "4.72.0" # https://github.com/ryderbelserion/Fusion
 hikari = "7.1.0" # https://github.com/brettwooldridge/HikariCP
 postgres = "42.7.14" # https://github.com/postgres/postgres
 mariadb = "3.5.11" # https://mariadb.com
+caffeine = "3.3.1" # https://github.com/ben-manes/caffeine
 
 ## Gradle Plugins
 fix-javadoc = "1.19" # https://github.com/mfnalex/gradle-fix-javadoc-plugin
@@ -133,6 +134,8 @@ mariadb = { module = "org.mariadb.jdbc:mariadb-java-client", version.ref = "mari
 postgres = { module = "org.postgresql:postgresql", version.ref = "postgres" }
 # https://github.com/brettwooldridge/HikariCP
 hikari-cp = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
+# https://github.com/ben-manes/caffeine
+caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "caffeine" }
 
 tinylog-impl = { module = "org.tinylog:tinylog-impl", version.ref = "tinylog" }
 tinylog-api = { module = "org.tinylog:tinylog-api", version.ref = "tinylog" }
@@ -182,6 +185,8 @@ paper = [
 databases = [
     "postgres",
     "mariadb",
+
+    "caffeine",
 
     "hikari-cp"
 ]
