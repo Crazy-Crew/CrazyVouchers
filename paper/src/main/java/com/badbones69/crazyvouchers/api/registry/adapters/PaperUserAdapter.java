@@ -1,6 +1,7 @@
 package com.badbones69.crazyvouchers.api.registry.adapters;
 
 import com.ryderbelserion.crazyvouchers.CrazyVouchersPlugin;
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherDetails;
 import com.ryderbelserion.crazyvouchers.utils.ConfigUtils;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import net.kyori.adventure.audience.Audience;
@@ -8,9 +9,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
-import us.crazycrew.crazyvouchers.api.adapters.sender.ISenderAdapter;
-import us.crazycrew.crazyvouchers.api.objects.VoucherSimple;
-
+import us.crazycrew.crazyvouchers.api.adapters.AbstractSenderAdapter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -19,7 +18,7 @@ import java.util.UUID;
 import static us.crazycrew.crazyvouchers.api.CrazyVouchers.CONSOLE_NAME;
 import static us.crazycrew.crazyvouchers.api.CrazyVouchers.CONSOLE_UUID;
 
-public class PaperUserAdapter extends ISenderAdapter<Component, Audience> {
+public class PaperUserAdapter extends AbstractSenderAdapter<Component, Audience, VoucherDetails> {
 
     private final String name;
     private final UUID uuid;
@@ -141,17 +140,17 @@ public class PaperUserAdapter extends ISenderAdapter<Component, Audience> {
     }
 
     @Override
-    public void removeOfflineVouchers(final List<VoucherSimple> vouchers) {
+    public void removeOfflineVouchers(final List<VoucherDetails> vouchers) {
         this.holder.removeOfflineVouchers(vouchers);
     }
 
     @Override
-    public void removeOfflineVoucher(final VoucherSimple voucher) {
+    public void removeOfflineVoucher(final VoucherDetails voucher) {
         this.holder.removeOfflineVoucher(voucher);
     }
 
     @Override
-    public List<VoucherSimple> getOfflineVouchers() {
+    public List<VoucherDetails> getOfflineVouchers() {
         return this.holder.getOfflineVouchers(this.uuid);
     }
 

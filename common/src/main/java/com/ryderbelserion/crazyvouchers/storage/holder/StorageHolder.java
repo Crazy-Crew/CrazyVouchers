@@ -1,11 +1,11 @@
 package com.ryderbelserion.crazyvouchers.storage.holder;
 
-import us.crazycrew.crazyvouchers.api.objects.VoucherHistory;
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherEntry;
 import com.ryderbelserion.crazyvouchers.storage.impl.ConnectionFactory;
 import com.ryderbelserion.fusion.api.exceptions.FusionException;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
-import us.crazycrew.crazyvouchers.api.objects.VoucherSimple;
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherDetails;
 import us.crazycrew.crazyvouchers.api.storage.AbstractStorageHolder;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 @NullMarked
-public final class StorageHolder extends AbstractStorageHolder {
+public final class StorageHolder extends AbstractStorageHolder<VoucherDetails, VoucherEntry> {
 
     private final ConnectionFactory factory;
 
@@ -67,43 +67,43 @@ public final class StorageHolder extends AbstractStorageHolder {
     }
 
     @Override
-    public void removeUser(final UUID player_uuid) {
-        this.factory.removeUser(player_uuid);
+    public void removeUser(final UUID uuid) {
+        this.factory.removeUser(uuid);
     }
 
     @Override
-    public void addUser(final UUID player_uuid) {
-        this.factory.addUser(player_uuid);
+    public void addUser(final UUID uuid) {
+        this.factory.addUser(uuid);
     }
 
     @Override
-    public boolean hasUser(final UUID player_uuid) {
-        return this.factory.hasUser(player_uuid);
+    public boolean hasUser(final UUID uuid) {
+        return this.factory.hasUser(uuid);
     }
 
     @Override
-    public void addOfflineVoucher(final UUID player_uuid, final String voucher_id, final int amount) {
-        this.factory.addOfflineVoucher(player_uuid, voucher_id, Math.max(1, amount));
+    public void addOfflineVoucher(final UUID uuid, final String voucher_id, final int amount) {
+        this.factory.addOfflineVoucher(uuid, voucher_id, Math.max(1, amount));
     }
 
     @Override
-    public void updateOfflineVoucher(final UUID player_uuid, final String voucher_id, final int amount) {
-        this.factory.updateOfflineVoucher(player_uuid, voucher_id, Math.max(1, amount));
+    public void updateOfflineVoucher(final UUID uuid, final String voucher_id, final int amount) {
+        this.factory.updateOfflineVoucher(uuid, voucher_id, Math.max(1, amount));
     }
 
     @Override
-    public void removeOfflineVoucher(final VoucherSimple voucher) {
+    public void removeOfflineVoucher(final VoucherDetails voucher) {
         this.factory.removeOfflineVoucher(voucher);
     }
 
     @Override
-    public void removeOfflineVouchers(final List<VoucherSimple> vouchers) {
+    public void removeOfflineVouchers(final List<VoucherDetails> vouchers) {
         this.factory.removeOfflineVouchers(vouchers);
     }
 
     @Override
-    public List<VoucherSimple> getOfflineVouchers(final UUID player_uuid) {
-        return this.factory.getOfflineVouchers(player_uuid);
+    public List<VoucherDetails> getOfflineVouchers(final UUID uuid) {
+        return this.factory.getOfflineVouchers(uuid);
     }
 
     @Override
@@ -112,8 +112,8 @@ public final class StorageHolder extends AbstractStorageHolder {
     }
 
     @Override
-    public boolean hasOfflinePlayer(final UUID player_uuid) {
-        return this.factory.hasOfflinePlayer(player_uuid);
+    public boolean hasOfflinePlayer(final UUID uuid) {
+        return this.factory.hasOfflinePlayer(uuid);
     }
 
     // dupe protection start
@@ -133,8 +133,8 @@ public final class StorageHolder extends AbstractStorageHolder {
     }
 
     @Override
-    public void addProtectedVoucher(final UUID voucher_id, final UUID player_uuid) {
-        this.factory.addProtectedVoucher(voucher_id, player_uuid);
+    public void addProtectedVoucher(final UUID voucher_id, final UUID uuid) {
+        this.factory.addProtectedVoucher(voucher_id, uuid);
     }
     // dupe protection end
 
@@ -150,18 +150,18 @@ public final class StorageHolder extends AbstractStorageHolder {
     }
 
     @Override
-    public void addRedeemedVoucher(final String voucher_id, final UUID player_uuid, final int amount) {
-        this.factory.addRedeemedVoucher(voucher_id, player_uuid, Math.max(1, amount));
+    public void addRedeemedVoucher(final String voucher_id, final UUID uuid, final int amount) {
+        this.factory.addRedeemedVoucher(voucher_id, uuid, Math.max(1, amount));
     }
 
     @Override
-    public int getVoucherLimit(final String voucher_id, final UUID player_uuid) {
-        return this.factory.getVoucherLimit(voucher_id, player_uuid);
+    public int getVoucherLimit(final String voucher_id, final UUID uuid) {
+        return this.factory.getVoucherLimit(voucher_id, uuid);
     }
 
     @Override
-    public void incrementVoucherLimit(final String voucher_id, final UUID player_uuid) {
-        this.factory.incrementVoucherLimit(voucher_id, player_uuid);
+    public void incrementVoucherLimit(final String voucher_id, final UUID uuid) {
+        this.factory.incrementVoucherLimit(voucher_id, uuid);
     }
     // generic voucher checks end
 
@@ -177,48 +177,48 @@ public final class StorageHolder extends AbstractStorageHolder {
     }
 
     @Override
-    public void addRedeemedCode(final String code, final UUID player_uuid) {
-        this.factory.addRedeemedCode(code, player_uuid);
+    public void addRedeemedCode(final String code, final UUID uuid) {
+        this.factory.addRedeemedCode(code, uuid);
     }
 
     @Override
-    public int getCodeLimit(final String code, final UUID player_uuid) {
-        return this.factory.getCodeLimit(code, player_uuid);
+    public int getCodeLimit(final String code, final UUID uuid) {
+        return this.factory.getCodeLimit(code, uuid);
     }
 
     @Override
-    public void incrementCodeLimit(final String code, final UUID player_uuid) {
-        this.factory.incrementCodeLimit(code, player_uuid);
+    public void incrementCodeLimit(final String code, final UUID uuid) {
+        this.factory.incrementCodeLimit(code, uuid);
     }
 
     @Override
-    public List<VoucherHistory> getRedeemedVouchersByPage(final UUID player_uuid, final int page, final int perPage) {
-        return this.factory.getRedeemedVouchersByPage(player_uuid, page, perPage);
+    public List<VoucherEntry> getRedeemedVouchersByPage(final UUID uuid, final int page, final int perPage) {
+        return this.factory.getRedeemedVouchersByPage(uuid, page, perPage);
     }
 
     @Override
-    public List<VoucherHistory> getRedeemedVouchers(final UUID player_uuid) {
-        return this.factory.getRedeemedVouchers(player_uuid);
+    public List<VoucherEntry> getRedeemedVouchers(final UUID uuid) {
+        return this.factory.getRedeemedVouchers(uuid);
     }
 
     @Override
-    public int countRedeemedVouchers(final UUID player_uuid) {
-        return this.factory.countRedeemedVouchers(player_uuid);
+    public int countRedeemedVouchers(final UUID uuid) {
+        return this.factory.countRedeemedVouchers(uuid);
     }
 
     @Override
-    public List<VoucherHistory> getRedeemedCodesByPage(final UUID player_uuid, final int page, final int perPage) {
-        return this.factory.getRedeemedCodesByPage(player_uuid, page, perPage);
+    public List<VoucherEntry> getRedeemedCodesByPage(final UUID uuid, final int page, final int perPage) {
+        return this.factory.getRedeemedCodesByPage(uuid, page, perPage);
     }
 
     @Override
-    public List<VoucherHistory> getRedeemedCodes(final UUID player_uuid) {
-        return this.factory.getRedeemedCodes(player_uuid);
+    public List<VoucherEntry> getRedeemedCodes(final UUID uuid) {
+        return this.factory.getRedeemedCodes(uuid);
     }
 
     @Override
-    public int countRedeemedCodes(final UUID player_uuid) {
-        return this.factory.countRedeemedCodes(player_uuid);
+    public int countRedeemedCodes(final UUID uuid) {
+        return this.factory.countRedeemedCodes(uuid);
     }
     // generic code checks stop
 

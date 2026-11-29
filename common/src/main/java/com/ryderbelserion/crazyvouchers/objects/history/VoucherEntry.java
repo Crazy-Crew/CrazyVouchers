@@ -1,43 +1,39 @@
-package us.crazycrew.crazyvouchers.api.objects;
+package com.ryderbelserion.crazyvouchers.objects.history;
 
+import org.jspecify.annotations.NullMarked;
+import us.crazycrew.crazyvouchers.api.objects.interfaces.AbstractVoucherEntry;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
-public class VoucherHistory {
+@NullMarked
+public class VoucherEntry extends AbstractVoucherEntry {
 
-    private final String voucher_id;
-    private final UUID player_uuid;
     private final int redeemLimit;
     private final long timestamp;
     private final int position;
 
-    public VoucherHistory(final String voucher_id, final int position, final UUID player_uuid, final int redeemLimit, final long timestamp) {
-        this.voucher_id = voucher_id;
-        this.player_uuid = player_uuid;
+    public VoucherEntry(final String id, final int position, final UUID uuid, final int redeemLimit, final long timestamp) {
+        super(uuid, id);
+
         this.redeemLimit = redeemLimit;
         this.timestamp = timestamp;
         this.position = position;
     }
 
-    public String getVoucherId() {
-        return this.voucher_id;
-    }
-
+    @Override
     public int getRedeemLimit() {
         return this.redeemLimit;
     }
 
+    @Override
     public String getTimestamp() { //todo() get/store player timezone
         return Instant.ofEpochSecond(this.timestamp).atZone(ZoneId.systemDefault()).toLocalDateTime()
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm a"));
     }
 
-    public UUID getPlayerId() {
-        return this.player_uuid;
-    }
-
+    @Override
     public int getPosition() {
         return this.position;
     }

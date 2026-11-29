@@ -1,7 +1,7 @@
 package us.crazycrew.crazyvouchers;
 
 import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import us.crazycrew.crazyvouchers.api.CrazyVouchers;
 
 public class VouchersProvider {
@@ -13,7 +13,7 @@ public class VouchersProvider {
     }
 
     @ApiStatus.Internal
-    public static void register(@NotNull final CrazyVouchers instance) {
+    public static void register(@NonNull final CrazyVouchers instance) {
         if (VouchersProvider.vouchers != null) return;
 
         VouchersProvider.vouchers = instance;

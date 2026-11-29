@@ -1,6 +1,8 @@
 package com.ryderbelserion.crazyvouchers;
 
 import com.google.gson.Gson;
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherDetails;
+import com.ryderbelserion.crazyvouchers.storage.cache.CacheManager;
 import us.crazycrew.crazyvouchers.api.objects.other.PluginVersion;
 import com.ryderbelserion.crazyvouchers.storage.StorageManager;
 import com.ryderbelserion.crazyvouchers.storage.holder.StorageHolder;
@@ -9,7 +11,7 @@ import com.ryderbelserion.fusion.files.enums.FileAction;
 import com.ryderbelserion.fusion.files.enums.FileType;
 import org.jspecify.annotations.NonNull;
 import us.crazycrew.crazyvouchers.VouchersProvider;
-import us.crazycrew.crazyvouchers.api.adapters.sender.ISenderAdapter;
+import us.crazycrew.crazyvouchers.api.adapters.AbstractSenderAdapter;
 import us.crazycrew.crazyvouchers.api.config.ConfigManager;
 import us.crazycrew.crazyvouchers.api.config.types.DatabaseKeys;
 import us.crazycrew.crazyvouchers.api.config.types.RootKeys;
@@ -35,7 +37,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
-public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends ISenderAdapter<Component, S>> extends CrazyVouchers<Component, S, A> {
+public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends AbstractSenderAdapter<Component, S, VoucherDetails>> extends CrazyVouchers<Component, S, VoucherDetails, A> {
 
     protected final ConfigManager configManager;
     protected final FileManager fileManager;
@@ -52,6 +54,7 @@ public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends
     protected PluginVersion.VersionInfo versionInfo;
     protected StorageManager storageManager;
     protected StorageHolder storageHolder;
+    protected CacheManager cacheManager;
     protected PropertyManager config;
 
     @Override
@@ -59,6 +62,8 @@ public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends
         this.configManager.init();
 
         this.config = this.configManager.getConfig();
+
+        this.cacheManager = new CacheManager();
 
         this.storageManager = new StorageManager(this);
 
@@ -273,6 +278,10 @@ public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends
     @Override
     public final PluginVersion.@NonNull VersionInfo getVersionInfo() {
         return this.versionInfo;
+    }
+
+    public @NonNull final CacheManager getCacheManager() {
+        return this.cacheManager;
     }
 
     public void move(@NonNull final Path input, @NonNull final Path output) {

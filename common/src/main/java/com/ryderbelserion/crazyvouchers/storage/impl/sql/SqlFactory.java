@@ -7,7 +7,7 @@ import com.ryderbelserion.fusion.api.exceptions.FusionException;
 import com.zaxxer.hikari.HikariDataSource;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullUnmarked;
-import us.crazycrew.crazyvouchers.api.objects.VoucherSimple;
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherDetails;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -28,7 +28,7 @@ public abstract class SqlFactory extends FlatFactory {
             "amount int not null"
     );
 
-    protected final String index_offline_uuid = "create index if not exists idx_offline_vouchers_player_uuid on offline_vouchers(player_uuid)"; // set index on player uuid
+    protected final String index_offline_uuid = "create index if not exists idx_offline_vouchers_player_uuid on offline_vouchers(uuid)"; // set index on player uuid
 
     protected final String create_vouchers_redeemed_table = "create table if not exists vouchers_redeemed(%s, %s, %s, %s)".formatted(
             "voucher_id varchar(36) not null",
@@ -37,7 +37,7 @@ public abstract class SqlFactory extends FlatFactory {
             "timestamp_redeemed bigint"
     ); // store vouchers for things like a redeem limit
 
-    protected final String index_vouchers_uuid = "create index if not exists idx_vouchers_redeemed_player_uuid on vouchers_redeemed(player_uuid)"; // set index on player uuid
+    protected final String index_vouchers_uuid = "create index if not exists idx_vouchers_redeemed_player_uuid on vouchers_redeemed(uuid)"; // set index on player uuid
 
     protected final String index_vouchers_id = "create index if not exists idx_vouchers_redeemed_id on vouchers_redeemed(voucher_id)";
 
@@ -47,7 +47,7 @@ public abstract class SqlFactory extends FlatFactory {
             "timestamp_redeemed bigint"
     ); // tracks vouchers for when dupe protection is enabled
 
-    protected final String index_tracker_uuid = "create index if not exists idx_vouchers_tracker_player_uuid on vouchers_tracker(player_uuid)"; // set index on player uuid
+    protected final String index_tracker_uuid = "create index if not exists idx_vouchers_tracker_player_uuid on vouchers_tracker(uuid)"; // set index on player uuid
 
     protected final String index_tracker_id = "create index if not exists idx_vouchers_tracker_voucher_id on vouchers_tracker(voucher_id)";
 
@@ -65,7 +65,7 @@ public abstract class SqlFactory extends FlatFactory {
             "timestamp_redeemed bigint" // time stamp
     );
 
-    protected final String index_codes_uuid = "create index if not exists idx_code_player_uuid on codes_redeemed(player_uuid)";
+    protected final String index_codes_uuid = "create index if not exists idx_code_player_uuid on codes_redeemed(uuid)";
 
     protected final String index_codes_id = "create index if not exists idx_code_id on codes_redeemed(code)";
     
@@ -116,7 +116,7 @@ public abstract class SqlFactory extends FlatFactory {
                     connection.setAutoCommit(true);
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason <gold>%s</gold> while initializing the tables!", exception.getMessage());
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
@@ -129,8 +129,8 @@ public abstract class SqlFactory extends FlatFactory {
             if (connection != null) {
                 connection.close();
             }
-        } catch (SQLException exception) {
-            this.fusion.log(true, Level.error, "<red>An error has occurred with the reason <gold>%s</gold> while closing the connection!", exception.getMessage());
+        } catch (final SQLException exception) {
+            exception.printStackTrace();
         }
     }
 
@@ -140,29 +140,28 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public void addUser(final UUID player_uuid) {
-        if (hasUser(player_uuid)) {
+    public void addUser(final UUID uuid) {
+        if (hasUser(uuid)) {
             return;
         }
 
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
-                    connection.prepareStatement("insert into vouchers_players(player_uuid) values (?)")) {
+                    connection.prepareStatement("insert into vouchers_players(uuid) values (?)")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while inserting a user using the <gold>uuid %s</gold>!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
 
     @Override
-    public void removeUser(final UUID player_uuid) {
-        if (!hasUser(player_uuid)) {
+    public void removeUser(final UUID uuid) {
+        if (!hasUser(uuid)) {
             return;
         }
 
@@ -171,31 +170,29 @@ public abstract class SqlFactory extends FlatFactory {
                     connection.prepareStatement("delete from vouchers_players where player_uuid=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while deleting a user using the <gold>uuid %s</gold>!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
 
     @Override
-    public boolean hasUser(final UUID player_uuid) {
+    public boolean hasUser(final UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select 1 from vouchers_players where player_uuid=? limit 1")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next();
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while checking if <gold>%s</gold> exists!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
 
             return false;
@@ -203,58 +200,55 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public void addOfflineVoucher(final UUID player_uuid, final String voucher_id, final int amount) {
+    public void addOfflineVoucher(final UUID uuid, final String id, final int amount) {
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("insert into offline_vouchers(voucher_id, player_uuid, amount) values (?, ?, ?)")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, voucher_id);
-                statement.setString(2, player_uuid.toString());
+                statement.setString(1, id);
+                statement.setString(2, uuid.toString());
                 statement.setInt(3, amount);
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while inserting a user using the <gold>uuid: %s, id: %s</gold>!",
-                        this.impl, exception.getMessage(), player_uuid, voucher_id);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
 
     @Override
-    public void updateOfflineVoucher(final UUID player_uuid, final String voucher_id, final int amount) {
+    public void updateOfflineVoucher(final UUID uuid, final String id, final int amount) {
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("update offline_vouchers set amount = amount+? where voucher_id=? and player_uuid=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
                 statement.setInt(1, amount);
-                statement.setString(2, voucher_id);
-                statement.setString(3, String.valueOf(player_uuid));
+                statement.setString(2, id);
+                statement.setString(3, String.valueOf(uuid));
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while incrementing the redeem_limit for code <gold>%s</gold> with player id <gold>%s</gold>!",
-                        this.impl, exception.getMessage(), voucher_id, amount);
+                exception.printStackTrace();
             }
         });
     }
 
     @Override
-    public boolean hasOfflineVoucher(final String voucher_id) {
+    public boolean hasOfflineVoucher(final String id) {
         return CompletableFuture.supplyAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select 1 from offline_vouchers where voucher_id=? limit 1")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, String.valueOf(voucher_id));
+                statement.setString(1, String.valueOf(id));
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next();
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while checking <gold>%s</gold> for offline vouchers!",
-                        this.impl, exception.getMessage(), voucher_id);
+                exception.printStackTrace();
             }
 
             return false;
@@ -262,20 +256,19 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public boolean hasOfflinePlayer(final UUID player_uuid) {
+    public boolean hasOfflinePlayer(final UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select 1 from offline_vouchers where player_uuid=? limit 1")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, String.valueOf(player_uuid));
+                statement.setString(1, String.valueOf(uuid));
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next();
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while checking <gold>%s</gold> for offline vouchers!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
 
             return false;
@@ -283,26 +276,25 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public List<VoucherSimple> getOfflineVouchers(final UUID player_uuid) {
+    public List<VoucherDetails> getOfflineVouchers(final UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
-            final List<VoucherSimple> vouchers = new ArrayList<>();
+            final List<VoucherDetails> vouchers = new ArrayList<>();
 
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select voucher_id, amount from offline_vouchers where player_uuid=?")) {
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
-                        vouchers.add(new VoucherSimple(
-                                player_uuid,
+                        vouchers.add(new VoucherDetails(
+                                uuid,
                                 resultSet.getString("voucher_id"),
                                 resultSet.getInt("amount")
                         ));
                     }
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while fetching offline vouchers for <gold>%s's</gold>!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
 
             return vouchers;
@@ -310,16 +302,16 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public void removeOfflineVouchers(final List<VoucherSimple> vouchers) { // do not set any timeout, we want this to finish.
+    public void removeOfflineVouchers(final List<VoucherDetails> vouchers) { // do not set any timeout, we want this to finish.
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection()) {
                 connection.setAutoCommit(false);
 
                 try (final PreparedStatement index = connection.prepareStatement("update offline_vouchers set amount = ? where voucher_id=? and player_uuid=?");
                      final PreparedStatement purge = connection.prepareStatement("delete from offline_vouchers where voucher_id=?")) {
-                    for (final VoucherSimple voucher : vouchers) {
+                    for (final VoucherDetails voucher : vouchers) {
                         final int amount = voucher.getAmount();
-                        final String id = voucher.getId();
+                        final String id = voucher.getVoucherId();
 
                         if (amount <= 0) {
                             purge.setString(1, id);
@@ -327,7 +319,7 @@ public abstract class SqlFactory extends FlatFactory {
                         } else {
                             index.setInt(1, amount);
                             index.setString(2, id);
-                            index.setString(3, String.valueOf(voucher.getUUID()));
+                            index.setString(3, String.valueOf(voucher.getPlayerId()));
 
                             index.addBatch();
                         }
@@ -338,40 +330,37 @@ public abstract class SqlFactory extends FlatFactory {
 
                     connection.commit();
                 } catch (final SQLException exception) {
-                    this.fusion.log(true, Level.error, "<red>An error has occurred while trying to batch remove vouchers from the offline table for data type <green>%s</green>, <gold>%s</gold>!",
-                            this.impl, exception.getMessage());
+                    exception.printStackTrace();
 
                     connection.rollback();
                 } finally {
                     connection.setAutoCommit(true);
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred fetching a connection while trying to batch remove vouchers from the offline table for data type <green>%s</green>, <gold>%s</gold>!",
-                        this.impl, exception.getMessage());
+                exception.printStackTrace();
             }
         });
     }
 
     @Override
-    public void removeOfflineVoucher(final VoucherSimple voucher) {
+    public void removeOfflineVoucher(final VoucherDetails voucher) {
         removeOfflineVouchers(List.of(voucher));
     }
 
     @Override
-    public boolean isVoucherProtected(final UUID voucher_id) {
+    public boolean isVoucherProtected(final UUID id) {
         return CompletableFuture.supplyAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select 1 from vouchers_tracker where voucher_id=? limit 1")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, voucher_id.toString());
+                statement.setString(1, id.toString());
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next();
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while checking if the voucher <gold>%s</gold> is protected!",
-                        this.impl, exception.getMessage(), voucher_id);
+                exception.printStackTrace();
             }
 
             return false;
@@ -379,56 +368,53 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public void addProtectedVoucher(final UUID voucher_id, final UUID player_uuid) {
+    public void addProtectedVoucher(final UUID id, final UUID uuid) {
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("insert into vouchers_tracker(voucher_id, player_uuid, timestamp_redeemed) values (?, ?, ?)")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, voucher_id.toString());
-                statement.setString(2, player_uuid.toString());
+                statement.setString(1, id.toString());
+                statement.setString(2, uuid.toString());
                 statement.setLong(3, Instant.now().getEpochSecond());
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while adding a private voucher using the <gold>uuid %s</gold> (<green>voucher_id %s</green>)!",
-                        this.impl, exception.getMessage(), player_uuid,  voucher_id);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
 
     @Override
-    public void removeProtectedVoucher(final UUID voucher_id) {
+    public void removeProtectedVoucher(final UUID id) {
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("delete from vouchers_tracker where voucher_id=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, voucher_id.toString());
+                statement.setString(1, id.toString());
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while deleting voucher_id <gold>%s</gold>!",
-                        this.impl, exception.getMessage(), voucher_id);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
 
     @Override
-    public boolean isVoucherRedeemed(final String voucher_id) {
+    public boolean isVoucherRedeemed(final String id) {
         return CompletableFuture.supplyAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select 1 from vouchers_redeemed where voucher_id=? limit 1")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, voucher_id);
+                statement.setString(1, id);
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next();
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while checking if the voucher <gold>%s</gold> is redeemed!",
-                        this.impl, exception.getMessage(), voucher_id);
+                exception.printStackTrace();
             }
 
             return false;
@@ -436,21 +422,20 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public int getVoucherLimit(final String voucher_id, final UUID player_uuid) {
+    public int getVoucherLimit(final String id, final UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select redeem_limit from vouchers_redeemed where voucher_id=? and player_uuid=? limit 1")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, voucher_id);
-                statement.setString(2, player_uuid.toString());
+                statement.setString(1, id);
+                statement.setString(2, uuid.toString());
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next() ? resultSet.getInt("redeem_limit") : -1;
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while checking the voucher <gold>%s's</gold> redeem limit!",
-                        this.impl, exception.getMessage(), voucher_id);
+                exception.printStackTrace();
             }
 
             return -1;
@@ -458,38 +443,36 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public void incrementVoucherLimit(final String voucher_id, final UUID player_uuid) {
+    public void incrementVoucherLimit(final String id, final UUID uuid) {
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("update vouchers_redeemed set redeem_limit = redeem_limit+1 where voucher_id=? and player_uuid=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, voucher_id);
-                statement.setString(2, player_uuid.toString());
+                statement.setString(1, id);
+                statement.setString(2, uuid.toString());
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while incrementing the redeem_limit for voucher <gold>%s</gold> with player id <gold>%s</gold>!",
-                        this.impl, exception.getMessage(), voucher_id, player_uuid);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
 
     @Override
-    public int countRedeemedVouchers(final UUID player_uuid) {
+    public int countRedeemedVouchers(final UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select count(*) from vouchers_redeemed where player_uuid=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next() ? resultSet.getInt(1) : 0;
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while counting how many times player <gold>%s</gold> opened vouchers!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
 
             return -1;
@@ -497,58 +480,55 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public void addRedeemedVoucher(final String voucher_id, final UUID player_uuid, final int amount) {
+    public void addRedeemedVoucher(final String id, final UUID uuid, final int amount) {
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("insert into vouchers_redeemed(voucher_id, player_uuid, redeem_limit, timestamp_redeemed) values (?, ?, ?, ?)")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, voucher_id);
-                statement.setString(2, player_uuid.toString());
+                statement.setString(1, id);
+                statement.setString(2, uuid.toString());
                 statement.setInt(3, amount);
                 statement.setLong(4, Instant.now().getEpochSecond());
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while adding a voucher using the player uuid <gold>%s</gold> (<green>voucher_id %s</green>)!",
-                        this.impl, exception.getMessage(), player_uuid,  voucher_id);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
 
     @Override
-    public void removeRedeemedVoucher(final String voucher_id) {
+    public void removeRedeemedVoucher(final String id) {
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("delete from vouchers_redeemed where voucher_id=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, voucher_id);
+                statement.setString(1, id);
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while removing the redeemed voucher id <gold>%s</gold>!",
-                        this.impl, exception.getMessage(), voucher_id);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
 
     @Override
-    public void addRedeemedCode(final String code, final UUID player_uuid) {
+    public void addRedeemedCode(final String code, final UUID uuid) {
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("insert into codes_redeemed(code, player_uuid, redeem_limit, timestamp_redeemed) values (?, ?, ?, ?)")) {
                 statement.setQueryTimeout(queryTimeout());
 
                 statement.setString(1, code);
-                statement.setString(2, player_uuid.toString());
+                statement.setString(2, uuid.toString());
                 statement.setInt(3, 1); // redeemed once already
                 statement.setLong(4, Instant.now().getEpochSecond());
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while adding the code <gold>%s</gold> with player id <gold>%s</gold>!",
-                        this.impl, exception.getMessage(), code, player_uuid);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
@@ -564,8 +544,7 @@ public abstract class SqlFactory extends FlatFactory {
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while removing the code <gold>%s</gold>!",
-                        this.impl, exception.getMessage(), code);
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
@@ -583,8 +562,7 @@ public abstract class SqlFactory extends FlatFactory {
                     return resultSet.next();
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while checking if the voucher code <gold>%s</gold> is redeemed!",
-                        this.impl, exception.getMessage(), code);
+                exception.printStackTrace();
             }
 
             return false;
@@ -592,21 +570,20 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public int getCodeLimit(final String code, final UUID player_uuid) {
+    public int getCodeLimit(final String code, final UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select redeem_limit from codes_redeemed where code=? and player_uuid=? limit 1")) {
                 statement.setQueryTimeout(queryTimeout());
 
                 statement.setString(1, code);
-                statement.setString(2, player_uuid.toString());
+                statement.setString(2, uuid.toString());
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next() ? resultSet.getInt("redeem_limit") : -1;
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while checking the voucher code <gold>%s's</gold> redeem limit!",
-                        this.impl, exception.getMessage(), code);
+                exception.printStackTrace();
             }
 
             return -1;
@@ -614,38 +591,36 @@ public abstract class SqlFactory extends FlatFactory {
     }
 
     @Override
-    public void incrementCodeLimit(final String code, final UUID player_uuid) {
+    public void incrementCodeLimit(final String code, final UUID uuid) {
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("update codes_redeemed set redeem_limit = redeem_limit+1 where code=? and player_uuid=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
                 statement.setString(1, code);
-                statement.setString(2, player_uuid.toString());
+                statement.setString(2, uuid.toString());
 
                 statement.executeUpdate();
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while incrementing the redeem_limit for code <gold>%s</gold> with player id <gold>%s</gold>!",
-                        this.impl, exception.getMessage(), code, player_uuid);
+                exception.printStackTrace();
             }
         });
     }
 
     @Override
-    public int countRedeemedCodes(final UUID player_uuid) {
+    public int countRedeemedCodes(final UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select count(*) from codes_redeemed where player_uuid=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     return resultSet.next() ? resultSet.getInt(1) : 0;
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while counting how many times player <gold>%s</gold> opened codes!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
 
             return -1;

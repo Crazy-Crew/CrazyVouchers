@@ -5,6 +5,7 @@ import com.badbones69.crazyvouchers.api.CrazyPlatform;
 import com.badbones69.crazyvouchers.api.objects.Voucher;
 import com.badbones69.crazyvouchers.api.registry.adapters.PaperUserAdapter;
 import com.ryderbelserion.crazyvouchers.CrazyVouchersPlugin;
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherDetails;
 import com.ryderbelserion.fusion.config.properties.PropertyManager;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.identity.Identity;
@@ -17,8 +18,7 @@ import org.jspecify.annotations.NonNull;
 import us.crazycrew.crazyvouchers.api.config.ConfigManager;
 import us.crazycrew.crazyvouchers.api.config.types.RootKeys;
 import us.crazycrew.crazyvouchers.api.enums.messages.Message;
-import us.crazycrew.crazyvouchers.api.objects.VoucherSimple;
-import us.crazycrew.crazyvouchers.api.registry.IUserRegistry;
+import us.crazycrew.crazyvouchers.api.registry.AbstractUserRegistry;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-public class PaperUserRegistry implements IUserRegistry<Component, Audience, PaperUserAdapter> {
+public class PaperUserRegistry implements AbstractUserRegistry<Component, Audience, VoucherDetails, PaperUserAdapter> {
 
     private final Map<UUID, PaperUserAdapter> users = new HashMap<>();
 
@@ -62,14 +62,14 @@ public class PaperUserRegistry implements IUserRegistry<Component, Audience, Pap
 
         final PlayerInventory inventory = player.getInventory();
 
-        final List<VoucherSimple> vouchers = adapter.getOfflineVouchers();
+        final List<VoucherDetails> vouchers = adapter.getOfflineVouchers();
 
-        final List<VoucherSimple> success = new ArrayList<>();
+        final List<VoucherDetails> success = new ArrayList<>();
 
         final boolean isToggleEnabled = this.config.getProperty(RootKeys.offline_player_support_vouchers_not_claimed);
 
-        for (final VoucherSimple index : vouchers) {
-            final Voucher voucher = this.platform.getVoucher(index.getId());
+        for (final VoucherDetails index : vouchers) {
+            final Voucher voucher = this.platform.getVoucher(index.getVoucherId());
 
             if (voucher == null) {
                 continue;

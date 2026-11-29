@@ -1,12 +1,14 @@
 package com.ryderbelserion.crazyvouchers.storage.impl;
 
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherDetails;
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherEntry;
 import org.jspecify.annotations.NullMarked;
 import us.crazycrew.crazyvouchers.api.storage.AbstractUserHolder;
 import java.sql.Connection;
 import java.sql.SQLException;
 
 @NullMarked
-public abstract class ConnectionFactory extends AbstractUserHolder {
+public abstract class ConnectionFactory extends AbstractUserHolder<VoucherDetails, VoucherEntry> {
 
     public abstract Connection getConnection() throws SQLException;
 

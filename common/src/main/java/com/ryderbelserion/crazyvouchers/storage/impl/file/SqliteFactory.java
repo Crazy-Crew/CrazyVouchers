@@ -1,7 +1,7 @@
 package com.ryderbelserion.crazyvouchers.storage.impl.file;
 
 import com.ryderbelserion.crazyvouchers.CrazyVouchersPlugin;
-import us.crazycrew.crazyvouchers.api.objects.VoucherHistory;
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherEntry;
 import com.ryderbelserion.crazyvouchers.storage.impl.sql.SqlFactory;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.zaxxer.hikari.HikariConfig;
@@ -75,8 +75,7 @@ public final class SqliteFactory extends SqlFactory {
                     connection.setAutoCommit(true);
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while removing indexes for migration!",
-                        this.impl, exception.getMessage());
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
@@ -142,8 +141,7 @@ public final class SqliteFactory extends SqlFactory {
                     connection.setAutoCommit(true);
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while initializing the tables!",
-                        this.impl, exception.getMessage());
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
@@ -179,36 +177,34 @@ public final class SqliteFactory extends SqlFactory {
                     connection.setAutoCommit(true);
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while adding indexing to the columns!",
-                        this.impl, exception.getMessage());
+                exception.printStackTrace();
             }
         }).orTimeout(timeout(), TimeUnit.SECONDS);
     }
 
     @Override
-    public List<VoucherHistory> getRedeemedVouchersByPage(final UUID player_uuid, final int page, final int perPage) { // no timeout for this one since the per page count can be very high and people are special.
+    public List<VoucherEntry> getRedeemedVouchersByPage(final UUID uuid, final int page, final int perPage) { // no timeout for this one since the per page count can be very high and people are special.
         return CompletableFuture.supplyAsync(() -> {
-            final List<VoucherHistory> vouchers = new ArrayList<>();
+            final List<VoucherEntry> vouchers = new ArrayList<>();
 
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select voucher_id, redeem_limit, timestamp_redeemed from vouchers_redeemed where player_uuid=? order by rowid limit ? offset ?")) {
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
                 statement.setInt(2, perPage);
                 statement.setInt(3, (page - 1) * perPage);
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
-                        vouchers.add(new VoucherHistory(
+                        vouchers.add(new VoucherEntry(
                                 resultSet.getString("voucher_id"),
                                 resultSet.getRow(),
-                                player_uuid,
+                                uuid,
                                 resultSet.getInt("redeem_limit"),
                                 resultSet.getLong("timestamp_redeemed")));
                     }
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while fetching all redeemed vouchers by page for <gold>%s's</gold>!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
 
             return vouchers;
@@ -216,29 +212,28 @@ public final class SqliteFactory extends SqlFactory {
     }
 
     @Override
-    public List<VoucherHistory> getRedeemedVouchers(final UUID player_uuid) {
+    public List<VoucherEntry> getRedeemedVouchers(final UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
-            final List<VoucherHistory> vouchers = new ArrayList<>();
+            final List<VoucherEntry> vouchers = new ArrayList<>();
 
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select voucher_id, redeem_limit, timestamp_redeemed from vouchers_redeemed where player_uuid=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
-                        vouchers.add(new VoucherHistory(
+                        vouchers.add(new VoucherEntry(
                                 resultSet.getString("voucher_id"),
                                 resultSet.getRow(),
-                                player_uuid,
+                                uuid,
                                 resultSet.getInt("redeem_limit"),
                                 resultSet.getLong("timestamp_redeemed")));
                     }
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while fetching all redeemed vouchers for <gold>%s's</gold>!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
 
             return vouchers;
@@ -246,29 +241,28 @@ public final class SqliteFactory extends SqlFactory {
     }
 
     @Override
-    public List<VoucherHistory> getRedeemedCodesByPage(final UUID player_uuid, final int page, final int perPage) { // no timeout for this one since the per page count can be very high and people are special.
+    public List<VoucherEntry> getRedeemedCodesByPage(final UUID uuid, final int page, final int perPage) { // no timeout for this one since the per page count can be very high and people are special.
         return CompletableFuture.supplyAsync(() -> {
-            final List<VoucherHistory> vouchers = new ArrayList<>();
+            final List<VoucherEntry> vouchers = new ArrayList<>();
 
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select code, redeem_limit, timestamp_redeemed from codes_redeemed where player_uuid=? order by timestamp_redeemed limit ? offset ?")) {
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
                 statement.setInt(2, perPage);
                 statement.setInt(3, (page - 1) * perPage);
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
-                        vouchers.add(new VoucherHistory(
+                        vouchers.add(new VoucherEntry(
                                 resultSet.getString("code"),
                                 resultSet.getRow(),
-                                player_uuid,
+                                uuid,
                                 resultSet.getInt("redeem_limit"),
                                 resultSet.getLong("timestamp_redeemed")));
                     }
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while fetching all redeemed codes by page for <gold>%s's</gold>!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
 
             return vouchers;
@@ -276,30 +270,29 @@ public final class SqliteFactory extends SqlFactory {
     }
 
     @Override
-    public List<VoucherHistory> getRedeemedCodes(final UUID player_uuid) {
+    public List<VoucherEntry> getRedeemedCodes(final UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
-            final List<VoucherHistory> vouchers = new ArrayList<>();
+            final List<VoucherEntry> vouchers = new ArrayList<>();
 
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
                     connection.prepareStatement("select code, redeem_limit, timestamp_redeemed from codes_redeemed where player_uuid=?")) {
                 statement.setQueryTimeout(queryTimeout());
 
-                statement.setString(1, player_uuid.toString());
+                statement.setString(1, uuid.toString());
 
                 try (final ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
-                        vouchers.add(new VoucherHistory(
+                        vouchers.add(new VoucherEntry(
                                 resultSet.getString("code"),
                                 resultSet.getRow(),
-                                player_uuid,
+                                uuid,
                                 resultSet.getInt("redeem_limit"),
                                 resultSet.getLong("timestamp_redeemed")
                         ));
                     }
                 }
             } catch (final SQLException exception) {
-                this.fusion.log(true, Level.error, "<red>An error has occurred with the reason for data type <green>%s</green>, <gold>%s</gold> while fetching all redeemed codes for <gold>%s's</gold>!",
-                        this.impl, exception.getMessage(), player_uuid);
+                exception.printStackTrace();
             }
 
             return vouchers;

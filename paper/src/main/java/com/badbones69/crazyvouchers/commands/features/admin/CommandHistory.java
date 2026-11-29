@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionDefault;
 import us.crazycrew.crazyvouchers.api.config.types.RootKeys;
 import us.crazycrew.crazyvouchers.api.enums.messages.Message;
-import us.crazycrew.crazyvouchers.api.objects.VoucherHistory;
+import com.ryderbelserion.crazyvouchers.objects.history.VoucherEntry;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -41,7 +41,7 @@ public class CommandHistory extends BaseCommand {
 
             final int perPage = this.config.getProperty(RootKeys.history_per_page);
 
-            final List<VoucherHistory> vouchers = new ArrayList<>();
+            final List<VoucherEntry> vouchers = new ArrayList<>();
             int maxPages = 1;
 
             switch (type.toLowerCase()) {

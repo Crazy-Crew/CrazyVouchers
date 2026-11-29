@@ -3,17 +3,18 @@ package us.crazycrew.crazyvouchers.api;
 import com.ryderbelserion.fusion.kyori.FusionKyori;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
-import us.crazycrew.crazyvouchers.api.adapters.sender.ISenderAdapter;
+import us.crazycrew.crazyvouchers.api.adapters.AbstractSenderAdapter;
 import us.crazycrew.crazyvouchers.api.config.ConfigManager;
+import us.crazycrew.crazyvouchers.api.objects.interfaces.AbstractVoucherDetails;
 import us.crazycrew.crazyvouchers.api.objects.other.PluginVersion;
-import us.crazycrew.crazyvouchers.api.registry.IUserRegistry;
+import us.crazycrew.crazyvouchers.api.registry.AbstractUserRegistry;
 import us.crazycrew.crazyvouchers.api.storage.AbstractStorageHolder;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
 @NullMarked
-public abstract class CrazyVouchers<C, S, A extends ISenderAdapter<C, S>> {
+public abstract class CrazyVouchers<C, S, AD extends AbstractVoucherDetails, A extends AbstractSenderAdapter<C, S, AD>> {
 
     public static final UUID CONSOLE_UUID = new UUID(0, 0);
     public static final String CONSOLE_NAME = "Console";
@@ -31,7 +32,7 @@ public abstract class CrazyVouchers<C, S, A extends ISenderAdapter<C, S>> {
 
     public abstract A getSenderAdapter(final UUID uuid);
 
-    public abstract IUserRegistry<C, S, A> getUserRegistry();
+    public abstract AbstractUserRegistry<C, S, AD, A> getUserRegistry();
 
     public abstract AbstractStorageHolder getStorageHolder();
 

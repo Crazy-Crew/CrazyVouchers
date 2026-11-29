@@ -1,9 +1,11 @@
 package us.crazycrew.crazyvouchers.api.storage;
 
 import org.jetbrains.annotations.ApiStatus;
+import us.crazycrew.crazyvouchers.api.objects.interfaces.AbstractVoucherDetails;
+import us.crazycrew.crazyvouchers.api.objects.interfaces.AbstractVoucherEntry;
 import java.sql.Connection;
 
-public abstract class AbstractStorageHolder extends AbstractUserHolder {
+public abstract class AbstractStorageHolder<VD extends AbstractVoucherDetails, VH extends AbstractVoucherEntry> extends AbstractUserHolder<VD, VH> {
 
     @ApiStatus.Internal
     protected abstract Connection getConnection();
