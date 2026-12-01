@@ -5,6 +5,8 @@ plugins {
 
 tasks {
     shadowJar {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
         archiveClassifier.set("")
 
         mergeServiceFiles()
