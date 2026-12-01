@@ -2,6 +2,7 @@
 ## Paper API
 paperweight = "2.0.0-beta.24" # https://github.com/PaperMC/paperweight
 adventure = "5.2.0" # https://github.com/KyoriPowered/adventure
+run-paper = "3.1.0" # https://github.com/jpenilla/run-task
 paper = "26.3.build.+" # https://github.com/PaperMC/Paper
 
 ## Minecraft API
@@ -43,13 +44,12 @@ caffeine = "3.3.1" # https://github.com/ben-manes/caffeine
 
 ## Gradle Plugins
 fix-javadoc = "1.19" # https://github.com/mfnalex/gradle-fix-javadoc-plugin
-run-paper = "3.1.0" # https://github.com/jpenilla/run-task
 minotaur = "2.10.0" # https://github.com/modrinth/minotaur
 feather = "0.10.0" # https://github.com/ryderbelserion/Feather
 hangar = "0.1.4" # https://github.com/HangarMC/hangar-publish-plugin
 shadow = "9.6.1" # https://github.com/GradleUp/shadow
 
-tinylog = "2.8.1" # https://tinylog.org/getting-started/
+tinylog = "2.8.1" # https://tinylog.org/getting-started
 
 gson = "2.14.0" # https://github.com/google/gson
 
