@@ -18,4 +18,4 @@ If you have any issues with migrating, or issues with the new database system. S
   - Added message for when an offline player successfully gets added to the database.
   - If the player's inventory is full, it will add until it can no longer add, and simply wait until their inventory is empty, or they run /crazyvouchers load.
 - Fixed multiple bugs with the limiter feature.
-- Updated to 26.3
+- Bumped minimum required minecraft version to 26.3
