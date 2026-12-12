@@ -1,5 +1,5 @@
 plugins {
-    `java-plugin`
+    `shadow-plugin`
 }
 
 project.group = "${rootProject.group}"
@@ -9,11 +9,8 @@ dependencies {
         exclude("org.checkerframework")
         exclude("org.slf4j")
     }
-    api(project(":api"))
     api(libs.bundles.tinylog)
 
-    // bundled by mojang, or other platforms
-    compileOnly(libs.bundles.adventure)
-    compileOnly(libs.fusion.kyori)
+    compileOnlyApi(project(":api"))
     compileOnly(libs.gson)
 }

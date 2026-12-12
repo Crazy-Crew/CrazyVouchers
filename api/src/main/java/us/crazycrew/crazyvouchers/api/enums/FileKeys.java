@@ -2,11 +2,11 @@ package us.crazycrew.crazyvouchers.api.enums;
 
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.api.exceptions.FusionException;
+import com.ryderbelserion.fusion.core.FusionCore;
 import com.ryderbelserion.fusion.files.FileManager;
 import com.ryderbelserion.fusion.files.enums.FileAction;
 import com.ryderbelserion.fusion.files.enums.FileType;
 import com.ryderbelserion.fusion.files.types.YamlCustomFile;
-import com.ryderbelserion.fusion.kyori.FusionKyori;
 import org.jspecify.annotations.NullMarked;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import java.nio.file.Path;
@@ -19,11 +19,11 @@ public enum FileKeys {
     messages("messages.yml", FileType.YAML),
     version("version.json", FileType.JSON);
 
-    private final FusionKyori fusion = (FusionKyori) FusionProvider.api();
+    private final FusionCore fusion = FusionProvider.api();
 
     private final Path dataPath = this.fusion.getDataPath();
 
-    private final FileManager fileManager = this.fusion.getFileManager();
+    private final FileManager fileManager = this.fusion.getFileRegistry();
 
     private final FileType fileType;
     private final String name;

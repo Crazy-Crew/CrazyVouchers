@@ -2,8 +2,8 @@ package us.crazycrew.crazyvouchers.api.adapters;
 
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
-import com.ryderbelserion.fusion.core.api.registry.message.MessageRegistry;
-import com.ryderbelserion.fusion.kyori.FusionKyori;
+import com.ryderbelserion.fusion.core.FusionCore;
+import com.ryderbelserion.fusion.core.registry.locale.MessageRegistry;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NonNull;
 import us.crazycrew.crazyvouchers.VouchersProvider;
@@ -17,7 +17,7 @@ import java.util.UUID;
 
 public abstract class AbstractSenderAdapter<C, S, AD extends AbstractVoucherDetails> {
 
-    protected final FusionKyori<S> fusion = (FusionKyori<S>) FusionProvider.api();
+    protected final FusionCore<S> fusion = FusionProvider.api();
 
     protected final MessageRegistry registry = this.fusion.getMessageRegistry();
 

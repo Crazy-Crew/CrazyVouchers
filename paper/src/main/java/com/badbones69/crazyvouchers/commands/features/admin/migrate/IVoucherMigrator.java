@@ -40,7 +40,7 @@ public abstract class IVoucherMigrator {
 
     protected @NonNull final PropertyManager config = this.configManager.getConfig();
 
-    protected @NonNull final FileManager fileManager = this.fusion.getFileManager();
+    protected @NonNull final FileManager fileManager = this.fusion.getFileRegistry();
 
     protected @NonNull final Path dataPath = this.plugin.getDataPath();
 

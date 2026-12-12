@@ -1,7 +1,7 @@
 package us.crazycrew.crazyvouchers.api.config.migrate;
 
 import com.ryderbelserion.fusion.config.migration.MigrationService;
-import com.ryderbelserion.fusion.config.properties.interfaces.IPropertyData;
+import com.ryderbelserion.fusion.config.properties.interfaces.AbstractPropertyData;
 import org.jspecify.annotations.NullMarked;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import us.crazycrew.crazyvouchers.api.config.enums.PropertyStorage;
@@ -10,7 +10,7 @@ import us.crazycrew.crazyvouchers.api.config.enums.PropertyStorage;
 public class ConfigMigration implements MigrationService {
 
     @Override
-    public boolean copy(final CommentedConfigurationNode configuration, final IPropertyData property) {
+    public boolean copy(final CommentedConfigurationNode configuration, final AbstractPropertyData property) {
         return PropertyStorage.command_prefix.copy(configuration, property)
                 || PropertyStorage.must_be_in_survival.copy(configuration, property)
                 || PropertyStorage.prevent_using_vouchers_in_recipes_toggle.copy(configuration, property)

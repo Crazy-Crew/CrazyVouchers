@@ -4,13 +4,12 @@ import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import com.ryderbelserion.fusion.config.properties.PropertyManager;
 import com.ryderbelserion.fusion.config.properties.objects.enums.PropertyType;
-import com.ryderbelserion.fusion.core.api.registry.message.MessageRegistry;
-import com.ryderbelserion.fusion.core.api.registry.message.adapter.YamlMessageAdapter;
+import com.ryderbelserion.fusion.core.FusionCore;
+import com.ryderbelserion.fusion.core.registry.locale.MessageRegistry;
+import com.ryderbelserion.fusion.core.registry.locale.adapter.YamlMessageAdapter;
 import com.ryderbelserion.fusion.core.utils.StringUtils;
 import com.ryderbelserion.fusion.files.FileManager;
 import com.ryderbelserion.fusion.files.types.YamlCustomFile;
-import com.ryderbelserion.fusion.kyori.FusionKyori;
-import com.ryderbelserion.fusion.kyori.utils.AdvUtils;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.identity.Identity;
 import org.jspecify.annotations.NullMarked;
@@ -180,9 +179,9 @@ public enum Message {
 
     private final Path dataPath = this.platform.getDataPath();
 
-    private final FusionKyori fusion = this.platform.getFusion();
+    private final FusionCore fusion = this.platform.getFusion();
 
-    private final FileManager fileManager = this.fusion.getFileManager();
+    private final FileManager fileManager = this.fusion.getFileRegistry();
 
     private final ConfigManager configManager = this.platform.getConfigManager();
 
@@ -299,7 +298,7 @@ public enum Message {
                         continue;
                     }
 
-                    values.add(AdvUtils.convert(line, true));
+                    values.add(this.fusion.convert(line, true));
                 }
 
                 try {
@@ -312,7 +311,7 @@ public enum Message {
             }
 
             try {
-                node.set(List.class, AdvUtils.convert(message, true));
+                node.set(List.class, this.fusion.convert(message, true));
             } catch (final SerializationException exception) {
                 this.fusion.log(true, Level.error, "<red>Failed to convert the string %s to %s (<gold>%s</gold>)", this.path, customFile.getName(), exception.getMessage() != null ? exception.getMessage() : "N/A");
             }

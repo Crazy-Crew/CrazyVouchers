@@ -1,6 +1,6 @@
 package us.crazycrew.crazyvouchers.api;
 
-import com.ryderbelserion.fusion.kyori.FusionKyori;
+import com.ryderbelserion.fusion.core.FusionCore;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 import us.crazycrew.crazyvouchers.api.adapters.AbstractSenderAdapter;
@@ -44,7 +44,7 @@ public abstract class CrazyVouchers<C, S, AD extends AbstractVoucherDetails, A e
     public abstract ConfigManager getConfigManager();
 
     @ApiStatus.Internal
-    public abstract FusionKyori getFusion();
+    public abstract FusionCore<S> getFusion();
 
     public Path getDataPath() {
         return this.path;

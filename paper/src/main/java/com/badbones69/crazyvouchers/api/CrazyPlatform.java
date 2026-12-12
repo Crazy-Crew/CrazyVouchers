@@ -49,11 +49,10 @@ public class CrazyPlatform extends CrazyVouchersPlugin<Audience, FusionPaper, Pa
     public void init() {
         super.init();
 
-        loadMessages();
-
         this.userRegistry = new PaperUserRegistry();
         this.userRegistry.init();
 
+        loadMessages();
         loadVouchers();
         loadCodes();
 

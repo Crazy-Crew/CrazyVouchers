@@ -2,11 +2,11 @@ package us.crazycrew.crazyvouchers.api.config.enums;
 
 import com.ryderbelserion.fusion.api.FusionProvider;
 import com.ryderbelserion.fusion.api.enums.Level;
-import com.ryderbelserion.fusion.config.properties.interfaces.IPropertyData;
+import com.ryderbelserion.fusion.config.properties.interfaces.AbstractPropertyData;
 import com.ryderbelserion.fusion.config.properties.objects.interfaces.Property;
 import com.ryderbelserion.fusion.config.properties.objects.primitives.string.ListProperty;
 import com.ryderbelserion.fusion.config.properties.objects.primitives.string.StringProperty;
-import com.ryderbelserion.fusion.kyori.FusionKyori;
+import com.ryderbelserion.fusion.core.FusionCore;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
@@ -53,7 +53,7 @@ public enum PropertyStorage {
     config_reload(MessageKeys.config_reload, newProperty("Messages.Config-Reload", MessageKeys.config_reload.getDefaultValue())),
     help(MessageKeys.help, newListProperty("Messages.Help", MessageKeys.help.getDefaultValue()), Collections.emptyList());*/
 
-    private final FusionKyori fusion = (FusionKyori) FusionProvider.api();
+    private final FusionCore fusion = FusionProvider.api();
 
     private final Property newProperty;
     private final Property oldProperty;
@@ -63,7 +63,7 @@ public enum PropertyStorage {
         this.oldProperty = oldProperty;
     }
 
-    public boolean copy(final CommentedConfigurationNode configuration, final IPropertyData propertyData) {
+    public boolean copy(final CommentedConfigurationNode configuration, final AbstractPropertyData propertyData) {
         final Object[] path = this.oldProperty.getPath();
 
         if (!configuration.hasChild(path)) {
@@ -106,7 +106,7 @@ public enum PropertyStorage {
      *
      * @return the finalized message to set
      */
-    private @NonNull Object replace(@NonNull final CommentedConfigurationNode configuration, @NonNull final IPropertyData propertyData) {
+    private @NonNull Object replace(@NonNull final CommentedConfigurationNode configuration, @NonNull final AbstractPropertyData propertyData) {
         final Map<String, String> placeholders = new HashMap<>();
 
         placeholders.put("%Arg%", "{arg}");

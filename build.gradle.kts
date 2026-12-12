@@ -2,46 +2,55 @@ import utils.convertList
 import utils.updateMarkdown
 
 plugins {
+    id("xyz.jpenilla.run-paper")
     id("modrinth-plugin")
     id("hangar-plugin")
 
-    `java-plugin`
+    `shadow-plugin`
 }
 
 val git = feather.builder
 
 // https://github.com/granny/Pl3xMap/blob/0547bbba3f0b7468db17983412e95bf59a1a0b7d/build.gradle.kts#L10
 tasks {
-    jar {
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    shadowJar {
+        val plugins = subprojects.map { project -> project.tasks.shadowJar }
 
-        subprojects {
-            dependsOn(project.tasks.build)
+        dependsOn(plugins)
+
+        plugins.forEach { plugin ->
+            from(zipTree(plugin.flatMap { project -> project.archiveFile })) { exclude("META-INF/MANIFEST.MF") }
         }
 
-        archiveClassifier = ""
+        listOf(
+            "com.ryderbelserion.fusion",
 
-        val files = subprojects.filter { it.name != "common" && it.name != "api" }.mapNotNull {
-            val file = it.tasks.jar.get().archiveFile
+            "io.leangen.geantyref",
 
-            if (file.isPresent) {
-                zipTree(file.get().asFile)
-            } else {
-                null
-            }
-        }
+            "dev.triumphteam.cmd",
+            "org.spongepowered",
+            "com.zaxxer.hikari",
 
-        from(files) {
-            exclude("META-INF/MANIFEST.MF")
-        }
+            "org.jspecify",
+            "org.tinylog",
+            "org.bstats",
+            "org.yaml"
+        ).forEach { relocate(it, "libs.$it") }
+    }
 
-        doFirst {
-            files.forEach { file ->
-                file.matching { include("META-INF/MANIFEST.MF") }.files.forEach {
-                    manifest.from(it)
-                }
-            }
-        }
+    runPaper.folia.registerTask()
+
+    runServer {
+        jvmArgs("-Dnet.kyori.ansi.colorLevel=truecolor")
+        jvmArgs("-Dcom.mojang.eula.agree=true")
+
+        defaultCharacterEncoding = Charsets.UTF_8.name()
+
+        minecraftVersion(libs.versions.minecraft.get())
+
+        pluginJars.setFrom(rootProject.tasks.jar)
+
+        runDirectory(rootDir.resolve("run").resolve("paper"))
     }
 }
 

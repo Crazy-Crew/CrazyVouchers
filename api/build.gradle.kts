@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.fix.javadoc)
 
     `maven-publish`
-    `java-plugin`
+    `shadow-plugin`
 }
 
 project.description = "The official API for CrazyVouchers!"
@@ -11,8 +11,8 @@ project.group = "us.crazycrew.crazyvouchers"
 val projectVersion = rootProject.property("api_version").toString()
 
 dependencies {
-    compileOnly(libs.bundles.adventure)
-    compileOnly(libs.fusion.kyori)
+    compileOnlyApi(libs.bundles.adventure)
+    compileOnlyApi(libs.fusion.core)
 }
 
 java {

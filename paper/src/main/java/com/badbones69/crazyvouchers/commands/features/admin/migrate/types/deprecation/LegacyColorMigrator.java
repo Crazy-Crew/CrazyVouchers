@@ -7,7 +7,6 @@ import org.spongepowered.configurate.serialize.SerializationException;
 import us.crazycrew.crazyvouchers.api.config.types.RootKeys;
 import com.badbones69.crazyvouchers.commands.features.admin.migrate.IVoucherMigrator;
 import com.badbones69.crazyvouchers.commands.features.admin.migrate.enums.MigrationType;
-import com.ryderbelserion.fusion.kyori.utils.AdvUtils;
 import org.bukkit.command.CommandSender;
 import org.jspecify.annotations.NonNull;
 import us.crazycrew.crazyvouchers.api.enums.messages.Message;
@@ -28,8 +27,8 @@ public class LegacyColorMigrator extends IVoucherMigrator {
         final List<String> success = new ArrayList<>();
 
         try {
-            this.config.setProperty(RootKeys.command_prefix, AdvUtils.convert(this.config.getProperty(RootKeys.command_prefix), true));
-            this.config.setProperty(RootKeys.dupe_protection_warning_text, AdvUtils.convert(this.config.getProperty(RootKeys.dupe_protection_warning_text), true));
+            this.config.setProperty(RootKeys.command_prefix, this.fusion.convert(this.config.getProperty(RootKeys.command_prefix), true));
+            this.config.setProperty(RootKeys.dupe_protection_warning_text, this.fusion.convert(this.config.getProperty(RootKeys.dupe_protection_warning_text), true));
 
             success.add("<green>⤷ config.yml");
 
@@ -218,12 +217,12 @@ public class LegacyColorMigrator extends IVoucherMigrator {
     private void setMessage(@NonNull final CommentedConfigurationNode section, @NonNull final String defaultValue) {
         try {
             if (section.isList()) {
-                section.setList(String.class, AdvUtils.convert(StringUtils.getStringList(section), true));
+                section.setList(String.class, this.fusion.convertList(StringUtils.getStringList(section), true));
 
                 return;
             }
 
-            section.set(String.class, AdvUtils.convert(section.getString(defaultValue), true));
+            section.set(String.class, this.fusion.convert(section.getString(defaultValue), true));
         } catch (final SerializationException exception) {
             this.fusion.log(Level.error, "<red>Failed to convert <gold>%s</gold> to MiniMessage. (<gold>%s</gold>)", section.path(), exception.getMessage() != null ? exception.getMessage() : "N/A");
         }

@@ -3,6 +3,7 @@ package com.ryderbelserion.crazyvouchers;
 import com.google.gson.Gson;
 import com.ryderbelserion.crazyvouchers.objects.history.VoucherDetails;
 import com.ryderbelserion.crazyvouchers.storage.cache.CacheManager;
+import com.ryderbelserion.fusion.core.FusionCore;
 import us.crazycrew.crazyvouchers.api.objects.other.PluginVersion;
 import com.ryderbelserion.crazyvouchers.storage.StorageManager;
 import com.ryderbelserion.crazyvouchers.storage.holder.StorageHolder;
@@ -20,7 +21,6 @@ import us.crazycrew.crazyvouchers.api.enums.messages.Message;
 import com.ryderbelserion.fusion.api.enums.Level;
 import com.ryderbelserion.fusion.api.objects.FusionKey;
 import com.ryderbelserion.fusion.files.FileManager;
-import com.ryderbelserion.fusion.kyori.FusionKyori;
 import net.kyori.adventure.text.Component;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import us.crazycrew.crazyvouchers.api.CrazyVouchers;
@@ -37,7 +37,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
-public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends AbstractSenderAdapter<Component, S, VoucherDetails>> extends CrazyVouchers<Component, S, VoucherDetails, A> {
+public abstract class CrazyVouchersPlugin<S, F extends FusionCore<S>, A extends AbstractSenderAdapter<Component, S, VoucherDetails>> extends CrazyVouchers<Component, S, VoucherDetails, A> {
 
     protected final ConfigManager configManager;
     protected final FileManager fileManager;
@@ -47,7 +47,7 @@ public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends
         super(path);
 
         this.configManager = new ConfigManager(path);
-        this.fileManager = fusion.getFileManager();
+        this.fileManager = fusion.getFileRegistry();
         this.fusion = fusion;
     }
 
@@ -68,7 +68,6 @@ public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends
         this.storageManager = new StorageManager(this);
 
         this.storageHolder = this.storageManager.init();
-        this.storageHolder.save();
 
         final Path version = this.path.resolve("version.json");
 
@@ -83,7 +82,7 @@ public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends
 
         final boolean isPresent = Files.exists(path);
 
-        if (!isPresent) { // if messages.yml isn't present, copy Messages.yml to messages.yml
+        if (!isPresent && Files.exists(this.path.resolve("Messages.yml"))) { // if messages.yml isn't present, copy Messages.yml to messages.yml
             move(this.path.resolve("Messages.yml"), path);
         }
 
@@ -186,6 +185,8 @@ public abstract class CrazyVouchersPlugin<S, F extends FusionKyori<S>, A extends
                     final String fileName = customFile.getName();
 
                     final FusionKey key = FusionKey.key(namespace, fileName.equalsIgnoreCase("messages.yml") ? "default" : fileName.toLowerCase());
+
+                    this.fusion.log(Level.warn, "<gold>Key: %s", key.asString());
 
                     final CommentedConfigurationNode configuration = customFile.getConfig();
 

@@ -6,7 +6,7 @@ import com.badbones69.crazyvouchers.api.CrazyPlatform;
 import com.ryderbelserion.crazyvouchers.storage.holder.StorageHolder;
 import com.ryderbelserion.crazyvouchers.utils.ConfigUtils;
 import com.ryderbelserion.fusion.config.properties.PropertyManager;
-import com.ryderbelserion.fusion.kyori.api.constants.ModSupport;
+import com.ryderbelserion.fusion.core.registry.mods.ModSupport;
 import net.kyori.adventure.audience.Audience;
 import org.tinylog.Logger;
 import us.crazycrew.crazyvouchers.api.config.ConfigManager;
