@@ -135,6 +135,8 @@ public final class SqliteFactory extends SqlFactory {
                     statement.addBatch(this.index_codes_id);
 
                     statement.executeBatch();
+
+                    connection.commit();
                 } catch (final SQLException exception) {
                     connection.rollback();
                 } finally {

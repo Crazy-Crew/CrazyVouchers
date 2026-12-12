@@ -28,7 +28,7 @@ public abstract class SqlFactory extends FlatFactory {
             "amount int not null"
     );
 
-    protected final String index_offline_uuid = "create index if not exists idx_offline_vouchers_player_uuid on offline_vouchers(uuid)"; // set index on player uuid
+    protected final String index_offline_uuid = "create index if not exists idx_offline_vouchers_player_uuid on offline_vouchers(player_uuid)"; // set index on player uuid
 
     protected final String create_vouchers_redeemed_table = "create table if not exists vouchers_redeemed(%s, %s, %s, %s)".formatted(
             "voucher_id varchar(36) not null",
@@ -37,7 +37,7 @@ public abstract class SqlFactory extends FlatFactory {
             "timestamp_redeemed bigint"
     ); // store vouchers for things like a redeem limit
 
-    protected final String index_vouchers_uuid = "create index if not exists idx_vouchers_redeemed_player_uuid on vouchers_redeemed(uuid)"; // set index on player uuid
+    protected final String index_vouchers_uuid = "create index if not exists idx_vouchers_redeemed_player_uuid on vouchers_redeemed(player_uuid)"; // set index on player uuid
 
     protected final String index_vouchers_id = "create index if not exists idx_vouchers_redeemed_id on vouchers_redeemed(voucher_id)";
 
@@ -47,7 +47,7 @@ public abstract class SqlFactory extends FlatFactory {
             "timestamp_redeemed bigint"
     ); // tracks vouchers for when dupe protection is enabled
 
-    protected final String index_tracker_uuid = "create index if not exists idx_vouchers_tracker_player_uuid on vouchers_tracker(uuid)"; // set index on player uuid
+    protected final String index_tracker_uuid = "create index if not exists idx_vouchers_tracker_player_uuid on vouchers_tracker(player_uuid)"; // set index on player uuid
 
     protected final String index_tracker_id = "create index if not exists idx_vouchers_tracker_voucher_id on vouchers_tracker(voucher_id)";
 
@@ -65,7 +65,7 @@ public abstract class SqlFactory extends FlatFactory {
             "timestamp_redeemed bigint" // time stamp
     );
 
-    protected final String index_codes_uuid = "create index if not exists idx_code_player_uuid on codes_redeemed(uuid)";
+    protected final String index_codes_uuid = "create index if not exists idx_code_player_uuid on codes_redeemed(player_uuid)";
 
     protected final String index_codes_id = "create index if not exists idx_code_id on codes_redeemed(code)";
     
@@ -110,6 +110,8 @@ public abstract class SqlFactory extends FlatFactory {
                     statement.addBatch(this.index_codes_id);
 
                     statement.executeBatch();
+
+                    connection.commit();
                 } catch (final SQLException exception) {
                     connection.rollback();
                 } finally {
@@ -147,7 +149,7 @@ public abstract class SqlFactory extends FlatFactory {
 
         CompletableFuture.runAsync(() -> {
             try (final Connection connection = this.source.getConnection(); final PreparedStatement statement =
-                    connection.prepareStatement("insert into vouchers_players(uuid) values (?)")) {
+                    connection.prepareStatement("insert into vouchers_players(player_uuid) values (?)")) {
                 statement.setQueryTimeout(queryTimeout());
 
                 statement.setString(1, uuid.toString());
