@@ -193,7 +193,7 @@ public class Voucher {
         this.whitelistPermissionToggle = section.node("options", "permission", "whitelist-permission", "toggle").getBoolean(false);
         this.whitelistCommands = section.node("options", "permission", "whitelist-permission", "commands").isList() ? StringUtils.getStringList(section.node("options", "permission", "whitelist-permission", "commands")) :
                 List.of(section.node("options", "permission", "whitelist-permission", "commands").getString(""));
-        this.whitelistPermissionMessage = getMessage(section, "options.permission.whitelist-permission.message", Message.no_permission_to_use_voucher.getMessage());
+        this.whitelistPermissionMessage = getMessage(section, Message.no_permission_to_use_voucher.getMessage(), "options", "permission", "whitelist-permission", "message");
 
         this.whitelistPermissions.addAll(StringUtils.getStringList(section.node("options", "permission", "whitelist-permission", "permissions")).stream().map(String::toLowerCase).toList());
 
@@ -204,13 +204,14 @@ public class Voucher {
         }
 
         this.whitelistWorldsToggle = section.node("options", "whitelist-worlds", "toggle").getBoolean(false);
-        this.whitelistWorldCommands = section.node("options", "whitelist-worlds", "commands").isList() ? StringUtils.getStringList(section.node("options", "whitelist-worlds", "commands")) : List.of(section.node("options", "whitelist-worlds", "commands").getString(""));
-        this.whitelistWorldMessage = getMessage(section, "options.whitelist-worlds.message", Message.not_in_whitelist_world.getMessage());
+        this.whitelistWorldCommands = section.node("options", "whitelist-worlds", "commands").isList() ? StringUtils.getStringList(section.node("options", "whitelist-worlds", "commands")) :
+                List.of(section.node("options", "whitelist-worlds", "commands").getString(""));
+        this.whitelistWorldMessage = getMessage(section, Message.not_in_whitelist_world.getMessage(), "options", "whitelist-worlds", "message");
 
         this.whitelistWorlds.addAll(StringUtils.getStringList(section.node("options", "whitelist-worlds", "worlds")).stream().map(String::toLowerCase).toList());
 
         this.blacklistPermissionsToggle = section.node("options", "permission", "blacklist-permission", "toggle").getBoolean(false);
-        this.blacklistPermissionMessage = getMessage(section, "options.permission.blacklist-permission.message", Message.has_blacklist_permission.getMessage());
+        this.blacklistPermissionMessage = getMessage(section, Message.has_blacklist_permission.getMessage(), "options", "permission","blacklist-permission", "message");
         this.blacklistPermissions = section.node("options", "permission", "blacklist-permission", "permissions").isList() ? StringUtils.getStringList(section.node("options", "permission", "blacklist-permission", "permissions"))
                 : List.of(section.node("options", "permission", "blacklist-permission", "permissions").getString(""));
         this.blacklistCommands = section.node("options", "permission", "blacklist-permission", "commands").isList() ? StringUtils.getStringList(section.node("options", "permission", "blacklist-permission", "commands"))
@@ -219,7 +220,7 @@ public class Voucher {
         this.limiterToggle = section.node("options", "limiter", "toggle").getBoolean(false);
         this.limiterLimit = section.node("options", "limiter", "amount").getInt(0);
 
-        this.requiredPlaceholdersMessage = getMessage(section, "options.required-placeholders-message", "");
+        this.requiredPlaceholdersMessage = getMessage(section, "", "options", "required-placeholders-message");
 
         if (section.hasChild("options", "required-placeholders")) {
             for (final Map.Entry<Object, CommentedConfigurationNode> entry : section.node("options", "required-placeholders").childrenMap().entrySet()) {
