@@ -76,7 +76,7 @@ public class CommandGive extends BaseCommand {
 
             placeholders.put("{player}", player.getName());
 
-            Message.sent_voucher.sendMessage(player, placeholders);
+            Message.sent_voucher.sendMessage(sender, placeholders);
         }, () -> Message.not_online.sendMessage(sender));
     }
 
